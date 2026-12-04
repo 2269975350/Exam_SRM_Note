@@ -198,12 +198,15 @@ function showChapter(chId) {
 
   // Build content
   const content = document.getElementById('chapterContent');
-  content.innerHTML = ch.sections.map(s => `
+  const sectionsHtml = ch.sections.map(s => `
     <section>
       <h2>${s.heading}</h2>
       ${s.content}
     </section>
   `).join('');
+  const questions = getChapterQuestions(chId);
+  content.innerHTML = sectionsHtml + buildChapterQuizHtml(chId, questions);
+  setupChapterQuizHandlers(chId, questions);
 
   // Update prev/next (use array index since chapter IDs may not be contiguous)
   const prevBtn = document.getElementById('prevChapter');
@@ -630,6 +633,196 @@ function getModuleColor(moduleId) {
     timeseries: '#5a7a6b'
   };
   return map[moduleId] || '#666';
+}
+
+// ============================================================
+// Chapter Q&A (Review & Application)
+// ============================================================
+const QA_STORAGE_KEY = 'srm_qa_mastered_v1';
+
+function getChapterQuestions(chId) {
+  if (typeof CHAPTER_QUESTIONS !== 'undefined' && Array.isArray(CHAPTER_QUESTIONS[chId])) {
+    return CHAPTER_QUESTIONS[chId];
+  }
+  const ch = CHAPTERS.find(c => c.id === chId);
+  return (ch && Array.isArray(ch.questions)) ? ch.questions : [];
+}
+
+function loadMasteredMap() {
+  try {
+    const raw = localStorage.getItem(QA_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveMasteredMap(map) {
+  try {
+    localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(map));
+  } catch (e) {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+function buildChapterQuizHtml(chId, questions) {
+  if (!questions || questions.length === 0) return '';
+  const masteredMap = loadMasteredMap();
+  const masteredCount = questions.filter((_, idx) => Boolean(masteredMap[`${chId}-${idx}`])).length;
+
+  const itemsHtml = questions.map((q, idx) => {
+    const key = `${chId}-${idx}`;
+    const isMastered = Boolean(masteredMap[key]);
+    const diffClass = q.difficulty === '挑战' ? 'diff-high' : 'diff-mid';
+    const diffLabel = q.difficulty || '进阶';
+    const typeLabel = q.type || '综合理解';
+    const hintBtnHtml = q.hint
+      ? `<button type="button" class="qa-hint-btn" aria-expanded="false" data-qa-hint="${idx}">思路提示</button>`
+      : '';
+    const hintPanelHtml = q.hint
+      ? `<div class="qa-hint" id="qa-hint-${chId}-${idx}" hidden><strong>提示：</strong>${q.hint}</div>`
+      : '';
+
+    return `
+      <div class="qa-item${isMastered ? ' is-mastered' : ''}" data-qa-idx="${idx}">
+        <div class="qa-item-head">
+          <div class="qa-badges">
+            <span class="qa-num">Q${pad2(idx + 1)}</span>
+            <span class="qa-type">${typeLabel}</span>
+            <span class="qa-diff ${diffClass}">${diffLabel}</span>
+          </div>
+          <button type="button" class="qa-master-btn" data-qa-master="${idx}" aria-pressed="${isMastered}">
+            ${isMastered ? '✓ 已掌握' : '标记已掌握'}
+          </button>
+        </div>
+        <div class="qa-question">${q.question}</div>
+        <div class="qa-actions">
+          <button type="button" class="qa-toggle-btn" aria-expanded="false" data-qa-toggle="${idx}">查看参考解析</button>
+          ${hintBtnHtml}
+        </div>
+        ${hintPanelHtml}
+        <div class="qa-answer" id="qa-answer-${chId}-${idx}" hidden>
+          <div class="qa-answer-label">参考解析</div>
+          ${q.answer}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <section class="chapter-qa" id="chapterQa">
+      <div class="qa-header">
+        <div class="qa-header-text">
+          <h2>章节问答题 · 温习与应用</h2>
+          <p class="qa-subtitle">共 ${questions.length} 题 · 建议先独立推导与作答，再展开参考解析核对思路</p>
+        </div>
+        <div class="qa-controls">
+          <span class="qa-progress" id="qaProgress">已掌握 ${masteredCount} / ${questions.length}</span>
+          <button type="button" class="qa-ctrl-btn" id="qaExpandAll">展开全部</button>
+          <button type="button" class="qa-ctrl-btn" id="qaCollapseAll">收起全部</button>
+        </div>
+      </div>
+      <div class="qa-list">
+        ${itemsHtml}
+      </div>
+    </section>
+  `;
+}
+
+function setupChapterQuizHandlers(chId, questions) {
+  const container = document.getElementById('chapterQa');
+  if (!container) return;
+
+  const progressEl = document.getElementById('qaProgress');
+  const updateProgress = () => {
+    const masteredMap = loadMasteredMap();
+    const count = questions.filter((_, idx) => Boolean(masteredMap[`${chId}-${idx}`])).length;
+    if (progressEl) {
+      progressEl.textContent = `已掌握 ${count} / ${questions.length}`;
+    }
+  };
+
+  container.querySelectorAll('[data-qa-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.qaToggle;
+      const ans = document.getElementById(`qa-answer-${chId}-${idx}`);
+      if (!ans) return;
+      const open = ans.hasAttribute('hidden');
+      if (open) {
+        ans.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.textContent = '收起参考解析';
+      } else {
+        ans.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = '查看参考解析';
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-qa-hint]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.qaHint;
+      const hint = document.getElementById(`qa-hint-${chId}-${idx}`);
+      if (!hint) return;
+      const open = hint.hasAttribute('hidden');
+      if (open) {
+        hint.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.textContent = '收起提示';
+      } else {
+        hint.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = '思路提示';
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-qa-master]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.qaMaster;
+      const key = `${chId}-${idx}`;
+      const masteredMap = loadMasteredMap();
+      const next = !masteredMap[key];
+      if (next) {
+        masteredMap[key] = true;
+      } else {
+        delete masteredMap[key];
+      }
+      saveMasteredMap(masteredMap);
+
+      const card = btn.closest('.qa-item');
+      if (card) card.classList.toggle('is-mastered', next);
+      btn.setAttribute('aria-pressed', String(next));
+      btn.textContent = next ? '✓ 已掌握' : '标记已掌握';
+      updateProgress();
+    });
+  });
+
+  const expandAllBtn = document.getElementById('qaExpandAll');
+  const collapseAllBtn = document.getElementById('qaCollapseAll');
+  if (expandAllBtn) {
+    expandAllBtn.addEventListener('click', () => {
+      container.querySelectorAll('[data-qa-toggle]').forEach(btn => {
+        const idx = btn.dataset.qaToggle;
+        const ans = document.getElementById(`qa-answer-${chId}-${idx}`);
+        if (ans) ans.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.textContent = '收起参考解析';
+      });
+    });
+  }
+  if (collapseAllBtn) {
+    collapseAllBtn.addEventListener('click', () => {
+      container.querySelectorAll('[data-qa-toggle]').forEach(btn => {
+        const idx = btn.dataset.qaToggle;
+        const ans = document.getElementById(`qa-answer-${chId}-${idx}`);
+        if (ans) ans.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = '查看参考解析';
+      });
+    });
+  }
 }
 
 // ============================================================
