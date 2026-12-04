@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOA Exam SRM 学习笔记 | Statistics for Risk Modeling</title>
+<meta name="creative-medium" content="interactive-prototype">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="brand">
+      <div class="brand-mark">SRM</div>
+      <div class="brand-text">
+        <div class="brand-title">Exam SRM</div>
+        <div class="brand-sub">Statistics for Risk Modeling</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <a href="#home" class="nav-link active" data-page="home">
+        <span class="nav-icon">◈</span>
+        <span>首页 · 考试简介</span>
+      </a>
+      <a href="#graph" class="nav-link" data-page="graph">
+        <span class="nav-icon">◇</span>
+        <span>知识脉络图</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">章节内容</div>
+      <div id="chapter-nav-list"></div>
+    </div>
+
+    <div class="nav-section">
+      <a href="#errata" class="nav-link" data-page="errata">
+        <span class="nav-icon">✎</span>
+        <span>勘误记录</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="footer-stat">
+      <span class="stat-num" id="statChapters">19</span>
+      <span class="stat-label">章节</span>
+    </div>
+    <div class="footer-stat">
+      <span class="stat-num" id="statModules">9</span>
+      <span class="stat-label">知识模块</span>
+    </div>
+  </div>
+</aside>
+
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="3" y1="6" x2="21" y2="6"/>
+    <line x1="3" y1="12" x2="21" y2="12"/>
+    <line x1="3" y1="18" x2="21" y2="18"/>
+  </svg>
+</button>
+
+<!-- Main content -->
+<main class="main" id="main">
+
+  <!-- Home Page -->
+  <section class="page active" id="page-home" data-page="home">
+    <div class="hero">
+      <div class="hero-tag">SOA · Statistics for Risk Modeling</div>
+      <h1 class="hero-title">Exam SRM<br>学习笔记</h1>
+      <p class="hero-sub">一份系统化的风险建模统计知识整理，涵盖线性回归、广义线性模型与模型选择等核心内容。</p>
+      <div class="hero-meta">
+        <div class="meta-item">
+          <span class="meta-label">考试</span>
+          <span class="meta-value">SOA SRM</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">章节</span>
+          <span class="meta-value" id="heroChapters">19 章</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">模块</span>
+          <span class="meta-value" id="heroModules">9 大模块</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="section-title">考试简介</h2>
+      <p>SOA Exam SRM（Statistics for Risk Modeling）是北美精算师协会的考试科目之一，主要考察统计建模在风险分析中的应用。考试内容涵盖线性回归模型、广义线性模型（GLM）、模型选择与诊断、决策树与集成学习、无监督学习及时间序列等核心统计方法。</p>
+      <p>本笔记按照官方考试大纲组织，从统计建模基础出发，逐步深入到线性回归的参数估计、假设检验、模型验证、变量选择与收缩方法，扩展到广义线性模型及其在分类和计数数据中的应用，并覆盖决策树与集成学习、主成分分析与聚类分析、以及时间序列模型。</p>
+    </div>
+
+    <div class="section-block">
+      <h2 class="section-title">知识结构概览</h2>
+      <div class="module-grid">
+        <div class="module-card" data-module="foundation">
+          <div class="module-num">01</div>
+          <h3 class="module-name">基础模块</h3>
+          <div class="module-chapters">Ch 1 – 2</div>
+          <p class="module-desc">统计建模基础、参数估计、简单与多元线性回归</p>
+          <div class="module-keywords">
+            <span>Bias-Variance</span>
+            <span>OLS</span>
+            <span>矩阵形式</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="inference">
+          <div class="module-num">02</div>
+          <h3 class="module-name">推断模块</h3>
+          <div class="module-chapters">Ch 3 – 4</div>
+          <p class="module-desc">标准误、决定系数、t检验与F检验</p>
+          <div class="module-keywords">
+            <span>RSE</span>
+            <span>R²</span>
+            <span>ANOVA</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="diagnosis">
+          <div class="module-num">03</div>
+          <h3 class="module-name">诊断模块</h3>
+          <div class="module-chapters">Ch 5 – 6</div>
+          <p class="module-desc">模型验证、离群值与影响点、共线性、重抽样方法</p>
+          <div class="module-keywords">
+            <span>Cook's D</span>
+            <span>VIF</span>
+            <span>CV</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="selection">
+          <div class="module-num">04</div>
+          <h3 class="module-name">模型选择模块</h3>
+          <div class="module-chapters">Ch 7 – 8</div>
+          <p class="module-desc">子集选择、信息准则、收缩方法、降维方法</p>
+          <div class="module-keywords">
+            <span>AIC/BIC</span>
+            <span>Ridge</span>
+            <span>Lasso</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="prediction">
+          <div class="module-num">05</div>
+          <h3 class="module-name">预测模块</h3>
+          <div class="module-chapters">Ch 9 – 10</div>
+          <p class="module-desc">预测区间、置信区间、回归结果解读</p>
+          <div class="module-keywords">
+            <span>CI vs PI</span>
+            <span>显著性</span>
+            <span>缺失数据</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="glm">
+          <div class="module-num">06</div>
+          <h3 class="module-name">GLM 模块</h3>
+          <div class="module-chapters">Ch 11 – 14</div>
+          <p class="module-desc">广义线性模型基础、分类响应、计数响应、拟合度量</p>
+          <div class="module-keywords">
+            <span>Logistic</span>
+            <span>Poisson</span>
+            <span>Deviance</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="trees">
+          <div class="module-num">07</div>
+          <h3 class="module-name">树模型模块</h3>
+          <div class="module-chapters">Ch 16</div>
+          <p class="module-desc">决策树、装袋法、随机森林、提升法</p>
+          <div class="module-keywords">
+            <span>Bagging</span>
+            <span>Random Forest</span>
+            <span>Boosting</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="unsupervised">
+          <div class="module-num">08</div>
+          <h3 class="module-name">无监督学习模块</h3>
+          <div class="module-chapters">Ch 17 – 18</div>
+          <p class="module-desc">主成分分析、方差解释比例、K均值与层次聚类</p>
+          <div class="module-keywords">
+            <span>PCA</span>
+            <span>K-Means</span>
+            <span>聚类分析</span>
+          </div>
+        </div>
+        <div class="module-card" data-module="timeseries">
+          <div class="module-num">09</div>
+          <h3 class="module-name">时间序列模块</h3>
+          <div class="module-chapters">Ch 19 – 20</div>
+          <p class="module-desc">平稳性、白噪声、随机游走、AR(1) 自回归模型</p>
+          <div class="module-keywords">
+            <span>Stationary</span>
+            <span>Random Walk</span>
+            <span>AR(1)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="section-title">如何使用本站</h2>
+      <div class="howto-steps">
+        <div class="howto-item">
+          <div class="howto-num">1</div>
+          <div>
+            <h4>浏览知识脉络图</h4>
+            <p>从「知识脉络图」开始，了解各章节之间的逻辑关系与核心概念的关联。</p>
+          </div>
+        </div>
+        <div class="howto-item">
+          <div class="howto-num">2</div>
+          <div>
+            <h4>按章节顺序学习</h4>
+            <p>通过左侧导航进入各章节，内容已按考试大纲顺序编排，公式均已 LaTeX 渲染。</p>
+          </div>
+        </div>
+        <div class="howto-item">
+          <div class="howto-num">3</div>
+          <div>
+            <h4>参考勘误记录</h4>
+            <p>原笔记中已发现的错误已在正文中修正，详情可查看「勘误记录」页面。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Graph Page -->
+  <section class="page" id="page-graph" data-page="graph">
+    <div class="page-header">
+      <div class="page-eyebrow">知识图谱</div>
+      <h1 class="page-title">知识脉络图</h1>
+      <p class="page-sub">九大模块、十九章节的核心概念与逻辑关联。点击节点可跳转至对应章节。</p>
+    </div>
+    <div class="graph-container" id="graphContainer">
+      <svg id="graphSvg" viewBox="0 0 1060 880" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="graph-controls">
+        <button class="graph-btn" id="zoomIn" title="放大">+</button>
+        <button class="graph-btn" id="zoomOut" title="缩小">−</button>
+        <button class="graph-btn" id="zoomReset" title="重置">⟳</button>
+      </div>
+      <div class="graph-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-foundation)"></span>基础模块</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-inference)"></span>推断模块</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-diagnosis)"></span>诊断模块</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-selection)"></span>模型选择</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-prediction)"></span>预测模块</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-glm)"></span>GLM 模块</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-trees)"></span>树模型</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-unsupervised)"></span>无监督学习</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--c-timeseries)"></span>时间序列</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter Pages (rendered dynamically) -->
+  <section class="page chapter-page" id="page-chapter" data-page="chapter">
+    <div class="page-header">
+      <div class="page-eyebrow" id="chapterEyebrow">Chapter</div>
+      <h1 class="page-title" id="chapterTitle">章节标题</h1>
+      <p class="page-sub" id="chapterSub"></p>
+    </div>
+    <article class="chapter-content" id="chapterContent"></article>
+    <div class="chapter-nav">
+      <button class="chapter-nav-btn" id="prevChapter">
+        <span class="nav-arrow">←</span>
+        <div>
+          <div class="nav-label">上一章</div>
+          <div class="nav-name" id="prevChapterName">—</div>
+        </div>
+      </button>
+      <button class="chapter-nav-btn" id="nextChapter">
+        <div style="text-align:right">
+          <div class="nav-label">下一章</div>
+          <div class="nav-name" id="nextChapterName">—</div>
+        </div>
+        <span class="nav-arrow">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Errata Page -->
+  <section class="page" id="page-errata" data-page="errata">
+    <div class="page-header">
+      <div class="page-eyebrow">勘误</div>
+      <h1 class="page-title">勘误记录</h1>
+      <p class="page-sub">原笔记中发现的错误及修正说明。正文中已使用修正后的版本。</p>
+    </div>
+    <div class="errata-list" id="errataList"></div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
